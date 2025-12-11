@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  chatcomplition:
+    build:
+      context: ./chatComplition
+      dockerfile: dockerfile
+    environment:
+      OpenAI_KEY: "${OPENAI_KEY}"
+      Pinecone_api_key: "${PINECONE_API_KEY}"
+      COHERE_API_KEY: "${COHERE_API_KEY}"
+      WHATSAPP_ACCESS_TOKEN: "${WHATSAPP_ACCESS_TOKEN}"
+      ELEVENLABS_API_KEY: "${ELEVENLABS_API_KEY}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL}"
+      AUDIO_DIR: "${AUDIO_DIR}"
+    ports:
+      - "5004:5004"
+    restart: unless-stopped
+
+  jaano-auth:
+    build:
+      context: ./jaano-auth
+      dockerfile: dockerfile
+    environment:
+      CLI_ID: "${CLI_ID}"
+      CLI_SEC: "${CLI_SEC}"
+      CLI_URL: "${CLI_URL}"
+      CLIF_ID: "${CLIF_ID}"
+      CLIF_SEC: "${CLIF_SEC}"
+      CLIF_URL: "${CLIF_URL}"
+      MONGODB_URL: "${MONGODB_URL}"
+      JWT_SEC: "${JWT_SEC}"
+      AWS_ASSID: "${AWS_ASSID}"
+      AWS_ASSEC: "${AWS_ASSEC}"
+      SQL_HOST: "${SQL_HOST}"
+      SQL_USER: "${SQL_USER}"
+      SQL_PASSWORD: "${SQL_PASSWORD}"
+      SQL_DB: "${SQL_DB}"
+      sqsurlforjobstatus: "${sqsurlforjobstatus}"
+      jaano_upload: "${jaano_upload}"
+      jaano_process: "${jaano_process}"
+      jaano_crawl: "${jaano_crawl}"
+      jaano_pinecone: "${jaano_pinecone}"
+      dynaodbtable: "${dynaodbtable}"
+      stripe_public_key: "${stripe_public_key}"
+      stripe_secret_key: "${stripe_secret_key}"
+      razorpay_public_key: "${razorpay_public_key}"
+      razorpay_secret_key: "${razorpay_secret_key}"
+      razorpay_redirect: "${razorpay_redirect}"
+      PINECONE_API_KEY: "${PINECONE_API_KEY}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      META_APP_ID: "${META_APP_ID}"
+      META_APP_SECRET: "${META_APP_SECRET}"
+      META_REDIRECT_URI: "${META_REDIRECT_URI}"
+      SYSTEM_USER_ACCESS_TOKEN: "${SYSTEM_USER_ACCESS_TOKEN}"
+      RECAPTCHA_SECRET_KEY: "${RECAPTCHA_SECRET_KEY}"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - chatcomplition
+    restart: unless-stopped
+
+  jaano-client:
+    build:
+      context: ./jaano-client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - jaano-auth
+      - chatcomplition
+    restart: unless-stopped
+
+networks:
+  default:
+    driver: bridge
